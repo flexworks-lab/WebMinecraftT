@@ -41,8 +41,9 @@ export function createWinterWeather(scene) {
         flakes.visible = enabled;
     }
 
-    function update(camera, deltaTime) {
-        if (!enabled || !camera) {
+    function update(camera, deltaTime, biome = "plains", outdoors = true) {
+        const inSnowBiome = biome === "snow" || biome === "tundra";
+        if (!enabled || !camera || !inSnowBiome || !outdoors) {
             flakes.visible = false;
             return;
         }
