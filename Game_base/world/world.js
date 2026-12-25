@@ -1218,7 +1218,7 @@ function rebuildChunkMesh(chunk) {
     const geometry = makeGeometryForChunk(chunk);
     if (geometry) attachChunkMesh(chunk, geometry);
 }
-function queueNeededChunks(playerChunkX,playerChunkZ){const wanted=[];for(let dx=-RENDER_DISTANCE;dx<=RENDER_DISTANCE;dx++){for(let dz=-RENDER_DISTANCE;dz<=RENDER_DISTANCE;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))>RENDER_DISTANCE)continue;const x=playerChunkX+dx,z=playerChunkZ+dz,key=chunkKey(x,z);if(chunks.has(key)||queuedKeys.has(key))continue;wanted.push({x,z,distance:Math.sqrt(dx*dx+dz*dz)});}}wanted.sort((a,b)=>a.distance-b.distance);for(const item of wanted){const key=chunkKey(item.x,item.z);queuedKeys.add(key);generationQueue.push(item);}generationQueue.sort((a,b)=>Math.hypot(a.x-playerChunkX,a.z-playerChunkZ)-Math.hypot(b.x-playerChunkX,b.z-playerChunkZ));}
+function queueNeededChunks(playerChunkX,playerChunkZ){const wanted=[];for(let dx=-RENDER_DISTANCE;dx<=RENDER_DISTANCE;dx++){for(let dz=-RENDER_DISTANCE;dz<=RENDER_DISTANCE;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))>RENDER_DISTANCE)continue;const x=playerChunkX+dx,z=playerChunkZ+dz,key=chunkKey(x,z);if(chunks.has(key)||queuedKeys.has(key))continue;wanted.push({x,z,distanceSquared:dx*dx+dz*dz});}}wanted.sort((a,b)=>a.distanceSquared-b.distanceSquared);for(const item of wanted){const key=chunkKey(item.x,item.z);queuedKeys.add(key);generationQueue.push(item);}generationQueue.sort((a,b)=>{const adx=a.x-playerChunkX,adz=a.z-playerChunkZ,bdx=b.x-playerChunkX,bdz=b.z-playerChunkZ;return (adx*adx+adz*adz)-(bdx*bdx+bdz*bdz);});}
 function startNextChunkTask() {
     const startRebuildTask = () => {
         while (meshRebuildQueue.length) {
