@@ -930,6 +930,55 @@ function injectStyle() {
     `;
 
     document.head.appendChild(workshopStyle);
+
+    const polishStyle = document.createElement("style");
+    polishStyle.id = "webminecraft-create-world-polish";
+    polishStyle.textContent = `
+#createWorldSettingsRoot{grid-template-columns:290px minmax(0,1fr)!important;background:#343a3e!important;color:#f4f4f4!important;font-family:Arial,sans-serif!important}
+#createWorldSettingsSidebar{padding:18px 14px!important;gap:10px!important;background:#292e32!important;border-right:3px solid #171b1e!important}
+#createWorldSettingsTitle{display:block!important;margin:2px 4px 0!important;font:700 20px/1.2 "MinecraftFont",monospace!important;color:#fff!important;text-shadow:2px 2px #111!important}
+#createWorldSettingsSub{color:#c4cbd0!important;font-size:12px!important;line-height:1.45!important}
+#createWorldSettingsPreview{height:170px!important;flex-basis:170px!important;margin:4px 0!important;border:3px solid #171b1e!important;box-shadow:0 4px 0 #171b1e!important}
+#createWorldSettingsPreview img{width:100%!important;height:100%!important;object-fit:cover!important}
+#createWorldSettingsCreateWrap{padding:0!important;background:transparent!important;border:0!important}
+#createWorldSettingsCreate{min-height:48px!important;border:2px solid #1b421e!important;border-top-color:#9fda91!important;border-left-color:#9fda91!important;background:linear-gradient(#5b9d4c,#397b35)!important;box-shadow:0 3px 0 #172c18!important;font-size:14px!important}
+#createWorldSettingsTabs{display:flex!important;flex-direction:column!important;gap:7px!important;padding:4px 0!important}
+.createWorldSettingsTab{min-height:42px!important;margin:0!important;padding:10px 12px!important;border:2px solid #171b1e!important;border-top-color:#8d969c!important;border-left-color:#8d969c!important;border-radius:0!important;background:linear-gradient(#555e64,#42494e)!important;box-shadow:0 3px 0 #171b1e!important;font-size:12px!important}
+.createWorldSettingsTab.active{background:linear-gradient(#747f86,#59636a)!important;border-color:#171b1e!important;border-top-color:#d1d7da!important;border-left-color:#d1d7da!important;box-shadow:inset 4px 0 #e4e8ea,0 3px 0 #171b1e!important}
+#createWorldSettingsSidebarFooter{margin-top:auto!important;color:#aeb8be!important;font-size:10px!important;line-height:1.4!important}
+#createWorldSettingsContent{background:#3d4449!important;border-left:3px solid #171b1e!important}
+#createWorldSettingsHeader{min-height:68px!important;padding:0 22px!important;background:#30363a!important;border-bottom:3px solid #171b1e!important;box-shadow:none!important}
+#createWorldSettingsSectionTitle{font:700 19px "MinecraftFont",monospace!important;color:#fff!important;text-shadow:2px 2px #15191b!important}
+#createWorldSettingsClose{width:38px!important;height:38px!important;border:2px solid #171b1e!important;border-top-color:#b8c0c5!important;border-left-color:#b8c0c5!important;border-radius:0!important;background:#555e64!important;color:#fff!important;font-size:25px!important}
+#createWorldSettingsScroll{padding:24px!important;background:#3d4449!important}
+.createWorldSettingsGroup{max-width:900px!important;margin:0 auto 18px!important;padding:15px!important;background:#50595f!important;border:2px solid #22282c!important;box-shadow:0 3px 0 #22282c!important}
+.createWorldSettingsGroupTitle{margin:0 0 12px!important;padding-bottom:9px!important;border-bottom:2px solid #252b2f!important;color:#fff!important;font:700 14px "MinecraftFont",monospace!important}
+.createWorldSettingsRow{min-height:68px!important;margin:7px 0!important;padding:12px 14px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(180px,260px)!important;gap:16px!important;align-items:center!important;background:#424a50!important;border:2px solid #272d31!important;border-top-color:#8e999f!important;border-left-color:#8e999f!important;box-shadow:none!important}
+.createWorldSettingsRow label{display:block!important;margin-bottom:4px!important;color:#fff!important;font-size:14px!important;font-weight:700!important}
+.createWorldSettingsRow small{color:#c9d0d4!important;font-size:11px!important;line-height:1.35!important}
+.createWorldSettingsSelect,.createWorldSettingsInput{width:100%!important;min-height:40px!important;padding:8px 10px!important;border:2px solid #161a1d!important;border-top-color:#8e999f!important;border-left-color:#8e999f!important;border-radius:0!important;background:#252b2f!important;color:#fff!important;font:12px "MinecraftFont",monospace!important}
+.createWorldSettingsToggle{width:25px!important;height:25px!important;accent-color:#c6c6c6!important}
+#createWorldSettingsActions{max-width:900px!important;margin:12px auto!important;border-top:2px solid #252b2f!important}
+#createWorldSettingsCancel{min-height:40px!important;padding:8px 18px!important;border:2px solid #171b1e!important;border-top-color:#aeb7bc!important;border-left-color:#aeb7bc!important;border-radius:0!important;background:#555e64!important;color:#fff!important}
+#createWorldSettingsMessage{max-width:900px!important;margin:10px auto!important;color:#fff!important}
+#createWorldSettingsRoot *{border-radius:0!important}
+@media(max-width:760px){
+ #createWorldSettingsRoot{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr)!important}
+ #createWorldSettingsSidebar{padding:10px!important;border-right:0!important;border-bottom:3px solid #171b1e!important}
+ #createWorldSettingsTitle{font-size:16px!important}
+ #createWorldSettingsPreview{display:none!important}
+ #createWorldSettingsCreateWrap{position:absolute!important;right:10px!important;top:9px!important;width:min(42%,190px)!important}
+ #createWorldSettingsSub,#createWorldSettingsSidebarFooter{display:none!important}
+ #createWorldSettingsTabs{flex-direction:row!important;overflow-x:auto!important;gap:6px!important}
+ .createWorldSettingsTab{flex:1 0 auto!important;width:auto!important;min-width:90px!important;min-height:36px!important;text-align:center!important;padding:7px 9px!important}
+ #createWorldSettingsContent{border-left:0!important;border-top:3px solid #171b1e!important}
+ #createWorldSettingsHeader{min-height:52px!important;padding:0 12px!important}
+ #createWorldSettingsScroll{padding:12px!important}
+ .createWorldSettingsRow{grid-template-columns:1fr!important;gap:8px!important;padding:10px!important}
+ .createWorldSettingsGroup{padding:10px!important}
+}
+    `;
+    document.head.appendChild(polishStyle);
 }
 
 function tabButton(label, page) {
@@ -957,12 +1006,9 @@ function enhance(modal) {
                 <div id="createWorldSettingsCreateWrap"><button id="createWorldSettingsCreate" class="createWorldSettingsAction" type="button">Create World</button></div>
                 <p id="createWorldSettingsSub">Set up your world before you create it.</p>
                 <nav id="createWorldSettingsTabs" aria-label="Create world sections">
-                    ${tabButton("General", "game")}
-                    ${tabButton("Advanced", "world")}
-                    ${tabButton("Multiplayer", "more")}
-                    ${tabButton("Cheats", "more")}
-                    ${tabButton("Resource Packs", "more")}
-                    ${tabButton("Behavior Packs", "more")}
+                    ${tabButton("Game", "game")}
+                    ${tabButton("World", "world")}
+                    ${tabButton("Game Rules", "more")}
                 </nav>
                 <div id="createWorldSettingsSidebarFooter">World settings are saved with the world when it is created.</div>
             </aside>
