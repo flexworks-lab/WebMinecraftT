@@ -293,7 +293,25 @@ function valueNoise3D(x, y, z, scale = 1, salt = 0) { const sx=x/scale,sy=y/scal
 function octave2D(x,z,octaves,scale,persistence,salt){let value=0,amplitude=1,frequency=1,total=0;for(let i=0;i<octaves;i++){value+=valueNoise2D(x,z,scale/frequency,salt+i*101)*amplitude;total+=amplitude;amplitude*=persistence;frequency*=2;}return value/total;}
 function octave3D(x,y,z,octaves,scale,persistence,salt){let value=0,amplitude=1,frequency=1,total=0;for(let i=0;i<octaves;i++){value+=valueNoise3D(x,y,z,scale/frequency,salt+i*83)*amplitude;total+=amplitude;amplitude*=persistence;frequency*=2;}return value/total;}
 function getClimate(x,z){return{temperature:octave2D(x+900,z-1200,3,420,.55,11),humidity:octave2D(x-1700,z+600,3,360,.58,29)};}
-function getBiome(x,z){if(isFlatWorld())return "plains";const{temperature,humidity}=getClimate(x,z),weirdness=octave2D(x+300,z+700,2,220,.55,47);if(temperature<.24)return humidity>.45?"snow":"tundra";if(temperature>.86&&humidity<.24)return weirdness>.72?"badlands":"desert";if(humidity>.79)return"forest";if(humidity<.12)return"plains";if(weirdness>.88&&temperature>.58)return"desert";return humidity>.54?"forest":"plains";}
+function getBiome(x,z){
+    if(isFlatWorld())return "plains";
+    const{temperature,humidity}=getClimate(x,z);
+    const weirdness=octave2D(x+300,z+700,2,220,.55,47);
+    const landmass=octave2D(x,z,4,320,.52,61);
+    if(temperature<.24)return humidity>.45?"snow":"tundra";
+    if(temperature<.39&&humidity>.43)return "taiga";
+    if(temperature>.76&&humidity>.66)return "jungle";
+    if(temperature>.72&&humidity<.34)return "savanna";
+    if(humidity>.84&&temperature>.38&&temperature<.73)return "swamp";
+    if(landmass<.235&&temperature>.28&&temperature<.78)return "beach";
+    if(temperature>.86&&humidity<.24)return weirdness>.72?"badlands":"desert";
+    if(temperature>.38&&temperature<.58&&humidity>.38&&humidity<.62&&weirdness>.69)return "meadow";
+    if(humidity>.79)return "forest";
+    if(humidity<.12)return "plains";
+    if(weirdness>.88&&temperature>.58)return "desert";
+    return humidity>.54?"forest":"plains";
+}
+export function getBiomeAt(x,z){return getBiome(Math.floor(Number(x)||0),Math.floor(Number(z)||0));}
 function getSandPatchStrength(x,z){
     // 2D-only noise keeps sand patches connected across the whole surface
     // instead of making isolated one-block sand spots.
@@ -613,6 +631,11 @@ function getSurfaceBlock(biome,y,surfaceY,x,z){
         if(y>=surfaceY-4)return BLOCK.DIRT;
         return chooseStoneVariant(x,y,z,surfaceY);
     }
+    if(biome==="beach"){
+        if(y>=surfaceY-2)return BLOCK.SAND;
+        if(y>=surfaceY-4)return BLOCK.SANDSTONE;
+        return chooseStoneVariant(x,y,z,surfaceY);
+    }
 
     if(y===surfaceY)return BLOCK.GRASS;
     if(y>=surfaceY-3)return BLOCK.DIRT;
@@ -658,7 +681,7 @@ function* generateTerrainSteps(chunk) {
             const biome = getBiome(x, z);
             const surfaceY = getTerrainProfile(x, z).height;
             if (surfaceY <= SEA_LEVEL + 1) continue;
-            if (biome === "desert" || biome === "badlands" || biome === "snow" || biome === "tundra") continue;
+            if (biome === "desert" || biome === "badlands" || biome === "snow" || biome === "tundra" || biome === "beach") continue;
 
             const patch = octave2D(x - 400, z + 900, 2, 11, .55, 1409);
             if (patch > .82) {
@@ -684,7 +707,7 @@ function* generateTreeSteps(chunk) {
             const x = startX + lx;
             const z = startZ + lz;
             const biome = getBiome(x, z);
-            if (biome !== "forest" && biome !== "plains") continue;
+            if (biome !== "forest" && biome !== "plains" && biome !== "taiga" && biome !== "jungle" && biome !== "swamp" && biome !== "meadow") continue;
             const surfaceY = getTerrainProfile(x, z).height;
             if (surfaceY < SEA_LEVEL + 1 || getBlockType(x, surfaceY, z) !== BLOCK.GRASS || !treeChance(x, z)) continue;
 

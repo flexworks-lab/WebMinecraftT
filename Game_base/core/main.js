@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { createPerspectiveCameraRig } from "../player/perspectiveCamera.js";
 import { IS_TOUCH_DEVICE, IS_LOW_POWER_DEVICE } from "./performance.js";
-import { createWorld, clearWorld, CHUNK_SIZE, updateChunkVisibility, getPerformanceStats, getBlockAt, getBlockCollisionBoxes, setBlockAt, getBlockTypes, isPointInWater, setChunkLoadConcurrency, getChunkLoadConcurrency, setWorldSeed, getWorldSeed, getTerrainProfile, setRenderDistance, setChunkShadowRendering, SEA_LEVEL } from "../world/world.js";
+import { createWorld, clearWorld, CHUNK_SIZE, updateChunkVisibility, getPerformanceStats, getBlockAt, getBlockCollisionBoxes, setBlockAt, getBlockTypes, isPointInWater, setChunkLoadConcurrency, getChunkLoadConcurrency, setWorldSeed, getWorldSeed, getTerrainProfile, getBiomeAt, setRenderDistance, setChunkShadowRendering, SEA_LEVEL } from "../world/world.js";
 import { setupControls, resetView, keys } from "../player/controls.js";
 import { updatePlayer } from "../player/player.js";
 import {
@@ -181,6 +181,10 @@ if (mobileMode) document.body.classList.add("mobile-mode");
 
 let gameStarted = false;
 let worldLoadingForStart = false;
+let weatherBiome = "plains";
+let lastWeatherBiomeX = Infinity;
+let lastWeatherBiomeZ = Infinity;
+let lastWeatherBiomeSample = 0;
 // Every fresh page load starts in first person. F5 can still change the
 // perspective for the current session, but that choice never affects spawning.
 let cameraPerspectiveMode = "first";
@@ -1398,7 +1402,15 @@ function animate() {
     updateAdaptiveQuality(currentTime);
     if (gameStarted) {
         updatePlayer(camera, scene, deltaTime);
-        winterWeather.update(camera, deltaTime);
+        if (currentTime - lastWeatherBiomeSample > 350
+            || Math.abs(camera.position.x - lastWeatherBiomeX) > 4
+            || Math.abs(camera.position.z - lastWeatherBiomeZ) > 4) {
+            weatherBiome = getBiomeAt(camera.position.x, camera.position.z);
+            lastWeatherBiomeX = camera.position.x;
+            lastWeatherBiomeZ = camera.position.z;
+            lastWeatherBiomeSample = currentTime;
+        }
+        winterWeather.update(camera, deltaTime, weatherBiome, cachedSkyVisibility > 0.35 && !cachedUnderwater);
         updateLocalCharacterVisual(scene, camera, cameraPerspectiveMode);
         updateRemoteCharacterVisuals(scene);
         applyCameraPerspective(deltaTime);
