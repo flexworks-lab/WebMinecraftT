@@ -14,6 +14,7 @@ import { setWorldSeedForPersistence } from "../world/worldSave.js";
 import { setupWorldClouds, setWorldCloudSeed } from "../world/worldClouds.js";
 import { setupWaterPhysics, updateWaterPhysics, resetWaterPhysics, getWaterPerformanceStats } from "../world/waterPhysicsMinecraft.js";
 import { spawnBlockBreakParticles } from "../world/blockParticles.js";
+import { createWinterWeather } from "../world/winterWeather.js";
 import { createDevPerformanceLab } from "./devPerformanceLab.js";
 import { clearHotbar } from "../inventory/inventory.js";
 import "../player/characterEditor.js";
@@ -30,6 +31,7 @@ const BASE_PIXEL_RATIO = IS_LOW_POWER_DEVICE ? 0.76 : 0.95;
 const LIGHTING_BLOCKS = getBlockTypes();
 
 const scene = new THREE.Scene();
+const winterWeather = createWinterWeather(scene);
 const skyColor = new THREE.Color(0x87ceeb);
 const caveFogColor = new THREE.Color(0x252a2e);
 const underwaterColor = new THREE.Color(0x071b2b);
@@ -1396,6 +1398,7 @@ function animate() {
     updateAdaptiveQuality(currentTime);
     if (gameStarted) {
         updatePlayer(camera, scene, deltaTime);
+        winterWeather.update(camera, deltaTime);
         updateLocalCharacterVisual(scene, camera, cameraPerspectiveMode);
         updateRemoteCharacterVisuals(scene);
         applyCameraPerspective(deltaTime);
@@ -1404,6 +1407,7 @@ function animate() {
         updateSunPosition();
         updateDepthLighting();
     } else {
+        winterWeather.update(null, 0);
         updateMenuCamera(deltaTime);
         if (worldLoadingForStart) {
             // Keep the chunk scheduler running while the loading overlay is up.
