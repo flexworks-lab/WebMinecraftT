@@ -51,9 +51,6 @@ export function createWinterWeather(scene) {
         elapsed += dt;
         const windX = Math.sin(elapsed * 0.32) * 0.45;
         const windZ = Math.cos(elapsed * 0.24) * 0.25;
-        const centerX = camera.position.x;
-        const centerY = camera.position.y;
-        const centerZ = camera.position.z;
 
         for (let i = 0; i < count; i++) {
             const index = i * 3;
@@ -61,7 +58,7 @@ export function createWinterWeather(scene) {
             positions[index + 1] -= fallSpeed * velocities[i] * dt;
             positions[index + 2] += windZ * dt;
 
-            if (positions[index + 1] < centerY - 5) {
+            if (positions[index + 1] < -5) {
                 positions[index] = (Math.random() - 0.5) * radius * 2;
                 positions[index + 1] = 17 + Math.random() * 9;
                 positions[index + 2] = (Math.random() - 0.5) * radius * 2;
@@ -71,14 +68,9 @@ export function createWinterWeather(scene) {
             if (positions[index + 2] < -radius) positions[index + 2] += radius * 2;
             else if (positions[index + 2] > radius) positions[index + 2] -= radius * 2;
 
-            // Store particles relative to the camera so the small effect remains
-            // inside a fixed area and never accumulates distant world coordinates.
-            positions[index] += centerX - flakes.position.x;
-            positions[index + 1] += centerY - flakes.position.y;
-            positions[index + 2] += centerZ - flakes.position.z;
         }
 
-        flakes.position.set(centerX, 0, centerZ);
+        flakes.position.copy(camera.position);
         geometry.attributes.position.needsUpdate = true;
     }
 
