@@ -1308,6 +1308,18 @@ function updateAdaptiveQuality(now) {
         }
     }
 }
+ 
+// Reset frame-time sampling when the tab is backgrounded. Browsers throttle
+// animation frames in hidden tabs, so idle time must not count as poor FPS.
+document.addEventListener("visibilitychange", () => {
+    const now = performance.now();
+    lastTime = now;
+    qualitySampleTime = now;
+    qualityFrames = 0;
+    lowFpsSamples = 0;
+    highFpsSamples = 0;
+});
+
 const sunFollowDistance = 8;
 const panoramaAngle = Math.random() * Math.PI * 2;
 const panoramaDistance = 48 + Math.random() * 112;
