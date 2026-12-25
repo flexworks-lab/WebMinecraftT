@@ -20,9 +20,9 @@ export function createWinterWeather(scene) {
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     const material = new THREE.PointsMaterial({
         color: 0xf2f7ff,
-        size: IS_TOUCH_DEVICE ? 0.075 : 0.095,
+        size: IS_TOUCH_DEVICE ? 0.11 : 0.14,
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.84,
         depthWrite: false,
         sizeAttenuation: true
     });
