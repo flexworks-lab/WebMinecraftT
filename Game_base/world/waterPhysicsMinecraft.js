@@ -1012,6 +1012,12 @@ if (typeof window !== "undefined") {
     });
 
     const loop = () => {
+        // Avoid simulating fluids and rebuilding water meshes in a hidden tab.
+        if (document.hidden) {
+            window.setTimeout(loop, 1000);
+            return;
+        }
+
         updateWaterPhysics();
         window.setTimeout(loop, 100);
     };
