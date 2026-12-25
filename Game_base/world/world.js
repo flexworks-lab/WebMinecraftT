@@ -159,6 +159,7 @@ const chunks = new Map();
 const chunkMeshes = new Map();
 let activeGenerationChunk = null;
 const activeChunkTasks = [];
+const activeMeshTasksByChunk = new Map();
 let lastFacingVisibilityUpdate = 0;
 const generationQueue = [];
 const queuedKeys = new Set();
@@ -1228,7 +1229,9 @@ function startNextChunkTask() {
             const chunk = chunks.get(key);
             if (!chunk?.generated) continue;
             if (Math.max(Math.abs(candidate.x - lastPlayerChunkX), Math.abs(candidate.z - lastPlayerChunkZ)) > UNLOAD_DISTANCE) continue;
-            activeChunkTasks.push({ chunk, phase: "mesh", iterator: makeGeometryForChunkSteps(chunk), rebuildOnly: true });
+            const task = { chunk, phase: "mesh", iterator: makeGeometryForChunkSteps(chunk), rebuildOnly: true };
+            activeMeshTasksByChunk.set(key, task);
+            activeChunkTasks.push(task);
             return true;
         }
         return false;
@@ -1278,11 +1281,14 @@ function processChunkQueue() {
                 if (step.done) {
                     task.phase = "mesh";
                     task.iterator = makeGeometryForChunkSteps(task.chunk);
+                    activeMeshTasksByChunk.set(chunkKey(task.chunk.x, task.chunk.z), task);
                 }
                 activeChunkTasks.push(task);
             } else {
                 const step = task.iterator.next();
                 if (step.done) {
+                    const key = chunkKey(task.chunk.x, task.chunk.z);
+                    if (activeMeshTasksByChunk.get(key) === task) activeMeshTasksByChunk.delete(key);
                     attachChunkMesh(task.chunk, step.value);
                     if (task.repeatAfterBuild) queueMeshRebuild(task.chunk.x, task.chunk.z);
                 } else {
@@ -1291,6 +1297,8 @@ function processChunkQueue() {
             }
         } catch (error) {
             activeGenerationChunk = null;
+            const failedKey = chunkKey(task.chunk.x, task.chunk.z);
+            if (activeMeshTasksByChunk.get(failedKey) === task) activeMeshTasksByChunk.delete(failedKey);
             if (!task.rebuildOnly) {
                 disposeChunkMesh(task.chunk);
                 chunks.delete(chunkKey(task.chunk.x, task.chunk.z));
@@ -1307,6 +1315,7 @@ function unloadFarChunks(playerChunkX,playerChunkZ){
         if(distance>UNLOAD_DISTANCE){
             const key=chunkKey(task.chunk.x,task.chunk.z);
             disposeChunkMesh(task.chunk);
+            if (activeMeshTasksByChunk.get(key) === task) activeMeshTasksByChunk.delete(key);
             chunks.delete(key);
             activeChunkTasks.splice(i,1);
         }
@@ -1366,7 +1375,7 @@ function queueMeshRebuild(chunkX, chunkZ) {
 
     // Let the current mesh build finish and schedule one follow-up for all
     // edits received during that build. Never restart its iterator per block.
-    const activeMeshTask = activeChunkTasks.find(task => task.chunk === chunk && task.phase === "mesh");
+    const activeMeshTask = activeMeshTasksByChunk.get(key);
     if (activeMeshTask) {
         activeMeshTask.repeatAfterBuild = true;
         return;
@@ -1383,6 +1392,7 @@ export function clearWorld(){
     chunks.clear();
     chunkMeshes.clear();
     activeChunkTasks.length = 0;
+    activeMeshTasksByChunk.clear();
     activeGenerationChunk = null;
     generationQueue.length=0;
     queuedKeys.clear();
